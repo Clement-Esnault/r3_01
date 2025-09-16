@@ -30,12 +30,12 @@ bouton.forEach(button =>{
         if (robot==2){
             robot='Feuille';
         }
-        resultatJ.textContent="j'ai joué " + choix;
-        resultatR.textContent="le robot " + robot;
+        resultatJ.textContent="J'ai joué " + choix;
+        resultatR.textContent="Le robot " + robot;
         if((robot=='Ciseaux')&&(choix=='Pierre')||(robot=='Pierre')&&(choix=='Feuille') ||(robot=='Feuille')&&(choix=='Ciseaux')){ 
             vi+=1;
             console.log(vi);
-            victoire.textContent=vi + " victore";
+            victoire.textContent=vi + " victoire";
         }
         if((robot=='Ciseaux')&&(choix=='Ciseaux')||(robot=='Pierre')&&(choix=='Pierre')||(robot=='Feuille')&&(choix=='Feuille')){ 
             nu+=1;
