@@ -9,14 +9,17 @@ const victoire = document.getElementById('win');
 const nul = document.getElementById('draw');
 const defaite = document.getElementById('lose');
 
-const vi=0;
-const nu=0;
-const de=0;
+    let vi=0;
+    let nu=0;
+    let de=0;
+
+
 
 bouton.forEach(button =>{
     button.addEventListener('click',() =>{
         const choix = button.textContent;
         const robot = robotTab[Math.floor(Math.random() * 3)];
+
         console.log("Le robote a joué : ", robot)
         if (robot==0){
             robot='Ciseaux';
@@ -30,19 +33,19 @@ bouton.forEach(button =>{
         resultatJ.textContent="j'ai joué " + choix;
         resultatR.textContent="le robot " + robot;
         if((robot=='Ciseaux')&&(choix=='Pierre')||(robot=='Pierre')&&(choix=='Feuille') ||(robot=='Feuille')&&(choix=='Ciseaux')){ 
-            vi=vi+1;
+            vi+=1;
             console.log(vi);
-            victoire.textContent="victore" + vi;
+            victoire.textContent=vi + " victore";
         }
         if((robot=='Ciseaux')&&(choix=='Ciseaux')||(robot=='Pierre')&&(choix=='Pierre')||(robot=='Feuille')&&(choix=='Feuille')){ 
             nu+=1;
             console.log(nu);
-            nul.textContent="nul "+ nu;
+            nul.textContent=nu + " nul";
         }
         if((robot=='Ciseaux')&&(choix=='Feuille')||(robot=='Pierre')&&(choix=='Ciseaux')||(robot=='Ciseaux')&&(choix=='Feuille')){ 
             de+=1;
             console.log(de);
-            defaite.textContent="défaite "+ de;
+            defaite.textContent=de + " défaite";
         }
     }
 )
