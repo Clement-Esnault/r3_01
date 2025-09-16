@@ -1,23 +1,56 @@
 const bouton = document.querySelectorAll('.choix');
+const res = document.getElementById('reset');
+
 const resultatJ = document.getElementById('choice');
 const resultatR = document.getElementById('robot');
+const robotTab = ["Pierre","Feuille","Ciseaux"]
+
+const victoire = document.getElementById('win');
+const nul = document.getElementById('draw');
+const defaite = document.getElementById('lose');
+
+const vi=0;
+const nu=0;
+const de=0;
 
 bouton.forEach(button =>{
     button.addEventListener('click',() =>{
         const choix = button.textContent;
-        const robot =  Math.floor(Math.random() * 3);
-        if (robot==1){
+        const robot = robotTab[Math.floor(Math.random() * 3)];
+        console.log("Le robote a joué : ", robot)
+        if (robot==0){
             robot='Ciseaux';
         }
-        if (robot==2){
+        if (robot==1){
             robot='Pierre';
         }
-        if (robot==3){
+        if (robot==2){
             robot='Feuille';
         }
-        resultatJ.innerHTML="j'ai joué " + choix;
-        resultatR.innerHTML="le robot " + robot;
-
+        resultatJ.textContent="j'ai joué " + choix;
+        resultatR.textContent="le robot " + robot;
+        if((robot=='Ciseaux')&&(choix=='Pierre')||(robot=='Pierre')&&(choix=='Feuille') ||(robot=='Feuille')&&(choix=='Ciseaux')){ 
+            vi=vi+1;
+            console.log(vi);
+            victoire.textContent="victore" + vi;
+        }
+        if((robot=='Ciseaux')&&(choix=='Ciseaux')||(robot=='Pierre')&&(choix=='Pierre')||(robot=='Feuille')&&(choix=='Feuille')){ 
+            nu+=1;
+            console.log(nu);
+            nul.textContent="nul "+ nu;
+        }
+        if((robot=='Ciseaux')&&(choix=='Feuille')||(robot=='Pierre')&&(choix=='Ciseaux')||(robot=='Ciseaux')&&(choix=='Feuille')){ 
+            de+=1;
+            console.log(de);
+            defaite.textContent="défaite "+ de;
+        }
     }
 )
+
+})
+
+res.addEventListener('click',()=>{
+    victoire.textContent= 0 + ' victoire ' ;
+    nul.textContent= 0+ ' nul' ;
+    defaite.textContent= 0 + ' défaite' ;
 });
