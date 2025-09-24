@@ -5,15 +5,19 @@ const start = document.getElementById("start");
 const score = document.getElementById("score");
 let sco=0;
 
+const largeur=75;
+const longueur =10;
+
+             // position de la balle (axe des abscisses X)
+
+let paddleX=(canvas.width /2)-75/2 ;
+let paddleY=canvas.height-15;
 
 let ballX = canvas.width / 2;
-let ballY = canvas.height / 2;                // position de la balle (axe des abscisses X)
+let ballY = paddleY -20;       
 
-let paddleX=(canvas.width /2)-12 ;
-let paddleY=0;
-
-//const y = canvas.height / 2;     // centrage vertical dans le canvas
-let speedX = 2;  
+  // centrage vertical dans le canvas
+let speedX = -2;  
 let speedY = 2;               // vitesse de la balle
 let rafId;                       // identifiant de la boucle d'animation
 
@@ -22,21 +26,21 @@ let isLeftPressed = false;
 let isRightPressed = false;
 let perdue = false;
 
-ctx.fillStyle = "orange";
+ctx.fillStyle = "red";
 ctx.beginPath();
 ctx.arc(ballX, ballY, 15, 0, Math.PI * 2);
 ctx.fill();
 
 ctx.fillStyle = "white";
 ctx.beginPath();
-ctx.fillRect(paddleX, canvas.height-15,50, 10);
+ctx.fillRect(paddleX, paddleY,largeur, longueur);
 ctx.fill();
 
 
 
 function drawBall() {
      // efface l'écran
-    ctx.fillStyle = "orange";
+    ctx.fillStyle = "red";
     //dessin de la balle
     ctx.beginPath();
     ctx.arc(ballX, ballY, 15, 0, Math.PI * 2);
@@ -47,33 +51,38 @@ function drawPaddle() {
     
     ctx.fillStyle = "white";
     ctx.beginPath();
-    ctx.fillRect(paddleX, canvas.height-15,50, 10);
+    ctx.fillRect(paddleX, paddleY,largeur, longueur);
     ctx.fill();
 }
 
 function update() {
     ballX += speedX;
     ballY += speedY;
-    if (ballX > canvas.width-15 ){ speedX*=-1;}
+    const coef = 1.05;
+    let nbCoef=0;
+    if (ballX > canvas.width-15 && nbCoef<5 ){ speedX*=-coef;speedY*=coef;nbCoef++}
    
-    if (ballX < 15){ speedX*=-1;}
+    if (ballX < 15 && nbCoef<5 ){ speedX*=-coef;speedY*=coef;nbCoef++}
 
     if (ballY > canvas.height-15 ){ perdue=true;} //speedY*=-1;
    
-    if (ballY < 15){ speedY*=-1;}
+    if (ballY < 15 && nbCoef<5 ){ speedY*=-coef;speedX*=coef;nbCoef++}
 
-    if (ballY + 15 >= canvas.height - 15 && ballX >= paddleX && ballX <= paddleX + 50) {
-        speedY *= -1; 
+    if (ballY + 15 >= canvas.height - 15 && ballX >= paddleX && ballX <= paddleX + 75 ) {
+        if(nbCoef<5 ){
+        speedY *= -coef; 
+        speedX *= coef;
+        nbCoef++;}
         sco += 1;
-        score.textContent="score " + sco;
+        //score.textContent="score " + sco;
     }
 
     if (isLeftPressed && paddleX > 0) {
-        paddleX -= 3;
+        paddleX -= 5;
     }
 
     if (isRightPressed && paddleX < canvas.width - 25) {
-        paddleX += 3;
+        paddleX += 5;
     }
 
     
@@ -82,18 +91,42 @@ function update() {
 function loop() {
     update();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawBall();
+    drawBall(); 
     drawPaddle();
+    temps = Math.floor((performance.now() - startTime) / 1000); // secondes 
+    score.textContent = "score : " + temps ;
     rafId = requestAnimationFrame(loop); // planifie la prochaine frame
-    if(perdue==true){cancelAnimationFrame(rafId);}
+    if(perdue==true){
+        reset();
+        cancelAnimationFrame(rafId);
+    }
 }
 
-// démarrer l'animation
-start.addEventListener('click', ()=>{
-    //il faut refresh la page, la il accelere juste le truc
-    loop();
-})
 
+function reset(){
+    paddleX=(canvas.width /2)-75/2 ; //reset de la position X de la raquette
+    paddleY=canvas.height-15; // reset de la position Y de la raquette
+
+    ballX = canvas.width / 2; //reset de la ball au centre X du canvas
+    ballY = paddleY -20;       
+
+    speedX = 2;  // reset de la vitesse X
+    speedY = -2;   //reset de la vitesse Y
+    sco = 0; //reset du score
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawBall();
+    drawPaddle();
+}
+
+start.addEventListener('click', () => {
+    startTime = performance.now();
+    if (rafId) {
+        cancelAnimationFrame(rafId);
+    }
+    reset();
+
+    loop();
+});
 
 document.addEventListener('keydown', function (event) {
     if (event.key === 'ArrowLeft') {
@@ -118,148 +151,3 @@ document.addEventListener('keyup', function (event) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*const gauche = document.getElementById("gauche");
-const droite = document.getElementById("droite");
-const start = document.getElementById("start");
-
-let ball;
-let tableau;
-
-document.addEventListener("DOMContentLoaded", () =>{
-    initGame();
-});
-
-start.addEventListener('click', () =>{
-    ball.remove();
-    tableau.remove();
-    initGame();
-    ballMoving();
-})
-
-function initGame(){
-    ball = createBall();
-    ball.classList.add("ball");
-
-    tableau = createTableau();
-    tableau.classList.add("paddle"); 
-
-    table.appendChild(ball);
-    table.appendChild(tableau);
-
-
-}
-
-function createBall(){
-    const ball = document.createElement("div");
-    ball.style.width = "15px";
-    ball.style.height = "15px";
-    ball.style.borderRadius = "50%";
-    ball.style.backgroundColor = "white";
-    ball.style.position = "absolute";
-    ball.style.left = "50%";
-    ball.style.top = "50%";
-    return ball;
-}
-
-function createTableau(){
-    const tableau = document.createElement("div");
-    tableau.style.width = "80px";
-    tableau.style.height = "10px";
-    tableau.style.backgroundColor = "gray"; 
-    tableau.style.position = "absolute";
-    tableau.style.bottom = "10px"; 
-    tableau.style.left = "50%";
-    tableau.style.transform = "translateX(-50%)";
-    return tableau;
-}
-
-gauche.addEventListener('click', () =>{
-    const currentLeft = parseInt(tableau.style.left || "50");
-    const newLeft = currentLeft - 5; 
-
-    function slide(){
-
-    }
-
-    if (newLeft >= 5) {
-        tableau.style.left = newLeft + "%";
-    }
-    
-});
-
-droite.addEventListener('click', () =>{
-   
-    const currentLeft = parseInt(tableau.style.left || "50");
-    const newLeft = currentLeft + 5;
-
-     function move(){
-    if (newLeft <= 95) {
-        tableau.style.left = newLeft + "%";
-    }
-    animationId = requestAnimationFrame(move)
-    return;}
-    let animationId=requestAnimationFrame(move);
-});
-
-
-
-function ballMoving(){
-    let ballX = ball.offsetLeft;
-    let ballY = ball.offsetTop;
-
-    let velocityX = 2; 
-    let velocityY = -2; 
-    const tableRect = table.getBoundingClientRect();
-    const ballSize = 15;
-    
-    function move() {
-        ballX += velocityX;
-        ballY += velocityY;
-
-        if (ballX <= 0 || ballX + ballSize >= table.clientWidth) {
-            velocityX *= -1;
-        }
-
-        if (ballY <= 0) {
-            velocityY *= -1;
-        }
-
-        if (ballY + ballSize >= table.clientHeight) {
-            cancelAnimationFrame(animationId);
-            alert("Game Over");
-            return;
-        }
-
-        if(ballY + ballSize)
-
-        ball.style.left = ballX + "px";
-        ball.style.top = ballY + "px";
-
-        animationId = requestAnimationFrame(move);
-    }
-
-    let animationId = requestAnimationFrame(move);
-
-}*/
